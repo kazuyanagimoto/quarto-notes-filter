@@ -332,6 +332,12 @@ local function handle_figure(float)
       and pending_fig_notes[img.src] ~= nil then
     pending = pending_fig_notes[img.src]
     pending_fig_notes[img.src] = nil
+    pending_fig_notes["#" .. float.identifier] = nil
+  elseif pending_fig_notes["#" .. float.identifier] ~= nil then
+    -- 4. the same, looked up by the figure label for cells whose figure
+    --    is embedded inline and so has no image `src`.
+    pending = pending_fig_notes["#" .. float.identifier]
+    pending_fig_notes["#" .. float.identifier] = nil
   else
     return nil
   end
@@ -504,22 +510,35 @@ end
 -- chunk options to that Div. Capture any `fig-notes*` attributes here
 -- (before Quarto's crossref pass moves the identifier off the image
 -- and discards unknown image attributes), keyed by the inner image's
--- `src` so `FloatRefTarget` can recover them.
+-- `src` so `FloatRefTarget` can recover them. Engines that embed the
+-- figure inline instead of writing an image file (e.g. Julia's SVG
+-- output in HTML) leave no image to key on; Quarto names such cell
+-- Divs "cell-<label>", so the notes are also keyed by "#<label>".
 local function stash_cell_div_notes(div)
   local notes = div.attributes["fig-notes"]
   if notes == nil or notes == "" then return nil end
 
-  local img = find_image(div.content)
-  if img == nil or img.src == nil or img.src == "" then
-    return nil
-  end
-
-  pending_fig_notes[img.src] = {
+  local entry = {
     notes = notes,
     title = div.attributes["fig-notes-title"],
     scale = div.attributes["fig-notes-scale"],
     location = div.attributes["fig-notes-location"],
   }
+  local stashed = false
+
+  local img = find_image(div.content)
+  if img ~= nil and img.src ~= nil and img.src ~= "" then
+    pending_fig_notes[img.src] = entry
+    stashed = true
+  end
+
+  local label = div.identifier:match("^cell%-(fig%-.+)$")
+  if label ~= nil then
+    pending_fig_notes["#" .. label] = entry
+    stashed = true
+  end
+
+  if not stashed then return nil end
 
   div.attributes["fig-notes"] = nil
   div.attributes["fig-notes-title"] = nil
