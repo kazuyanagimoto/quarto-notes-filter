@@ -247,8 +247,11 @@ local function build_tbl_foot_inlines(title, notes_inlines, scale, format)
   local result = pandoc.Inlines({})
   if format == "latex" then
     local size_cmd = latex_size_cmd(scale)
+    -- Table notes in a longtable are outside any float, so setspace
+    -- does not reset the body's linestretch there; reset it explicitly.
     result:insert(pandoc.RawInline("latex", string.format(
-      "%s\\emph{%s} ", size_cmd, latex_escape(title))))
+      "\\ifdefined\\setstretch\\setstretch{1}\\fi %s\\emph{%s} ",
+      size_cmd, latex_escape(title))))
     for _, inl in ipairs(notes_inlines) do result:insert(inl) end
   elseif format == "typst" then
     result:insert(pandoc.RawInline("typst", string.format(
