@@ -85,7 +85,7 @@ end
 local function build_typst_notes(title, notes_inlines, scale, above_em)
   local title_typ = typst_escape(title)
   local open = pandoc.RawInline("typst", string.format(
-    "\n#block(width: 100%%, above: %sem, below: 0em)[#align(left)[#text(size: %sem)[#emph[%s] ",
+    "\n#block(width: 100%%, above: %sem, below: 0em)[#align(left)[#text(size: %sem)[#set par(leading: 0.65em, spacing: 0.65em); #emph[%s] ",
     tostring(above_em), tostring(scale), title_typ
   ))
   local close = pandoc.RawInline("typst", "]]]")
@@ -252,7 +252,7 @@ local function build_tbl_foot_inlines(title, notes_inlines, scale, format)
     for _, inl in ipairs(notes_inlines) do result:insert(inl) end
   elseif format == "typst" then
     result:insert(pandoc.RawInline("typst", string.format(
-      "#text(size: %sem)[#emph[%s] ",
+      "#text(size: %sem)[#set par(leading: 0.65em, spacing: 0.65em); #emph[%s] ",
       tostring(scale), typst_escape(title))))
     for _, inl in ipairs(notes_inlines) do result:insert(inl) end
     result:insert(pandoc.RawInline("typst", "]"))
