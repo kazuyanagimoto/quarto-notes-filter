@@ -1,0 +1,26 @@
+---
+title: "Column widths of tables with notes"
+format:
+  latex: default
+  typst:
+    keep-typ: true
+filters:
+  - quarto-notes-filter
+---
+
+## Explicit widths are kept
+
+| Rule | Set | Description |
+|:----------|:--------------------:|:------------------------------------------------------------------------------------------|
+| A | $x$ | A longer description that takes most of the width of the table. |
+| B | $y$ | Another description. |
+
+: Table with explicit widths {#tbl-widths tbl-notes="Notes below a table whose column widths come from its separator line."}
+
+## Tables without widths are normalised
+
+| Rule | Set | Description |
+|---|---|---|
+| A | $x$ | Short. |
+
+: Table without widths {#tbl-nowidths tbl-notes="Notes below a narrow table."}

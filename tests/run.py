@@ -162,6 +162,31 @@ if render("chunk-cap-location", "html"):
     check("chunk-cap-location/fig-chunk: caption, img, notes",
           got == ["caption", "img", "notes"], str(got))
 
+# --- colwidths.qmd: explicit column widths survive the notes row ----------
+
+if render("colwidths", "typst"):
+    typ = (TESTS_DIR / "colwidths.typ").read_text()
+    cols = re.findall(r"columns: \(([^)]*)\)", typ)
+    tables = [c for c in cols if "%" in c]
+    check("colwidths typst: two tables with percentage widths",
+          len(tables) == 2, str(cols))
+    if len(tables) == 2:
+        widths = [float(w) for w in re.findall(r"([0-9.]+)%", tables[0])]
+        check("colwidths/tbl-widths typst: explicit widths kept",
+              len(set(widths)) > 1 and widths[2] > widths[0], str(widths))
+        even = [float(w) for w in re.findall(r"([0-9.]+)%", tables[1])]
+        check("colwidths/tbl-nowidths typst: equal widths",
+              len(set(round(w, 1) for w in even)) == 1, str(even))
+
+if render("colwidths", "latex"):
+    tex = (TESTS_DIR / "colwidths.tex").read_text()
+    reals = [float(r) for r in re.findall(r"\\real\{([0-9.]+)\}", tex)]
+    check("colwidths/tbl-widths latex: explicit widths kept",
+          len(reals) >= 3 and reals[2] > reals[0], str(reals[:3]))
+    check("colwidths latex: notes rendered",
+          text_order("colwidths.tex", ["Table with explicit widths",
+                                        "Notes below a"]))
+
 # ---------------------------------------------------------------------------
 
 print()
