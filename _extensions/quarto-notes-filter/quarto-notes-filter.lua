@@ -496,13 +496,24 @@ local function handle_table(float)
   -- text width, so data columns stretch, the note wraps within that
   -- width, and the three formats look the same regardless of the
   -- length of the note.
-  local new_colspecs = {}
+  -- Explicit widths (from a pipe or grid table's separator line or
+  -- `tbl-colwidths`) already fill the text width, so they are kept and
+  -- only tables without widths are normalised.
+  local has_widths = true
   for i = 1, ncols do
     local existing = tbl.colspecs[i]
-    local align = (existing and existing[1]) or pandoc.AlignDefault
-    new_colspecs[i] = { align, 1.0 / ncols }
+    local w = existing and existing[2]
+    if type(w) ~= "number" or w <= 0 then has_widths = false end
   end
-  tbl.colspecs = new_colspecs
+  if not has_widths then
+    local new_colspecs = {}
+    for i = 1, ncols do
+      local existing = tbl.colspecs[i]
+      local align = (existing and existing[1]) or pandoc.AlignDefault
+      new_colspecs[i] = { align, 1.0 / ncols }
+    end
+    tbl.colspecs = new_colspecs
+  end
 
   float.content = content_blocks
   return float
